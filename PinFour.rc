@@ -1,0 +1,28 @@
+1 ICON "PinFour.ico"
+1 VERSIONINFO
+FILEVERSION 1,3,0,0
+PRODUCTVERSION 1,3,0,0
+FILEOS 0x40004
+FILETYPE 1
+BEGIN
+ BLOCK "StringFileInfo"
+ BEGIN
+  BLOCK "040904B0"
+  BEGIN
+   VALUE "FileDescription", "PinFour - FPS, RAM, CPU, GPU, PWR"
+   VALUE "FileVersion", "1.3.0"
+   VALUE "InternalName", "PinFour"
+   VALUE "OriginalFilename", "PinFour.exe"
+   VALUE "ProductName", "PinFour"
+   VALUE "ProductVersion", "1.3.0"
+  END
+ END
+ BLOCK "VarFileInfo"
+ BEGIN
+  VALUE "Translation", 0x409, 1200
+ END
+END
+
+1 24 "PinFour.manifest"
+
+

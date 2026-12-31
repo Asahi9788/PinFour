@@ -1,0 +1,52 @@
+﻿PinFour 1.3  |  Windows x64  |  Ryzen 5 5600X + GeForce GTX 1660 + 安钛克 AP500
+
+使用
+运行 PinFour-1.3.exe，在系统询问时点“是”。新版会请同一会话的旧版自行退出。
+鼠标左键双击悬浮条任意位置、按 Ctrl + Alt + F10 或再次运行同一版本均可退出。
+保留 1.2 的界面。100% 缩放下为 463 × 30 像素。悬浮条紧贴前台应用所在屏幕的左上角，不激活自身，条内可以接收点击。
+
+五项读数
+FPS 优先采用 Windows 图形提交事件，没有有效事件时尝试前台进程帧计数。切换窗口可能需要一两秒。
+有些受保护应用、独立渲染进程及独占全屏应用可能无法正常统计或显示。
+RAM 是整机物理内存使用率，CPU 是整机非空闲时间比例，GPU 是 Windows 统计到的最忙引擎使用率。
+PWR ≈ 表示主机插座输入功率估算值，单位为瓦。显示器和其他独立供电的设备不计入。
+读数适合比较持续负载的变化。没有以电表校准，瞬时尖峰和未建模外设可能导致偏差，不能据此确定真实误差。
+主传感器失效或读数过期时显示 --。功耗和利用率使用不同的计数器，负载突变时不一定同步。
+
+功耗算法
+正常每秒对 CPU、GPU 采样 4 次，每秒读一次磁盘活动。各次估算先换算到输入侧，取平均值再显示到整数瓦。
+直流输出估计值 = CPU PPT + 主板 CPU 供电损耗 + 显卡板卡功耗 + 22 W + 三块 SSD 功耗
+交流输入估计值 = 直流输出估计值 ÷ 对应负载下的电源效率
+22 W 为主板基础功耗、两条内存和风扇的合计假设，沿用 1.2 除硬盘外的辅助功耗。
+
+1. 安钛克 AP500 额定 500 W。公开参数为 85%，没有查到该型号的分负载测试报告。
+   下表按负载做线性插值，峰值位置、各点和形状均为估算。没有仅按购买年份追加老化损耗。
+   额定负载    5%    10%    20%    30%    50%    75%    100%
+   估算效率   70%    77%    82%    84%    85%    84%     82%
+2. 通过已有 AMD SDK 获取当前 PPT。CPU 供电损耗按 PPT 分段估算，例如 30 W 对应 2.5 W，60 W 对应 3.9 W，90 W 对应 6 W。
+3. 通过 Windows D3DKMT 读取 GTX 1660 的功率比例，按本机 120 W 基准换算。低功率下使用 3D 核心频率和显存频率来调整功耗下限。
+   低频时下限为 8 W，升频后最高为 15.5 W。读数超过下限时直接采用显卡数据，避免重复计算。
+4. 只查询系统物理盘 0、1、2 的型号和性能计数器。按空闲时间变化估计忙碌比例，按读取、写入字节数分配活动功耗。
+   模型参数（待机 / 读 / 写）
+   铠侠 EXCERIA SATA 480 GB         0.100 / 1.600 / 1.600 W
+   金士顿 A400 240 GB               0.195 / 0.642 / 1.535 W
+   三星 PM981 256 GB                0.600 / 5.900 / 5.700 W
+   三星最低待机功耗依赖 PCIe 链路省电和 APST 等配置，无法确认实际状态，采用 0.6 W 作为假设。
+   各型号规格采用的测试条件不同。读写功耗是计算参考，无法等同于每秒实测。
+   未识别或计数器暂不可用时，按对应盘回退到 1.3 / 1.3 / 1.4 W，三盘均不可用时沿用原来的 4 W。
+
+兼容性与构建
+该版本按上述硬件配置定制。需要本机已有的 AMD Ryzen Master SDK 2.14.2.3330 x64 及其驱动。
+Platform.dll 和 Device.dll 位于 C:\Program Files\AMD\RyzenMasterSDK\bin。更换 SDK 版本后须重新核对接口。
+更换显卡、调整功率上限、更换电源或增减存储设备后要重新检查模型。无需额外安装监控服务。
+将 Zig 0.13.0 Windows x64 加入 PATH，解压后在源码目录运行 build.cmd，生成 PinFour.exe。
+power.h 含所有功耗参数。checks.c 用于同配置的 GPU、磁盘和算法检查，fps.c 用于帧率事件回归检查。它们不加入最终 EXE。
+
+参数参考
+https://detail.zol.com.cn/1228/1227541/param.shtml
+https://apac.kioxia.com/content/dam/kioxia/shared/personal/support/download/ssd/asset/productbrief/KIOXIA-Exceria-SATA-SSD-Product-Brief.pdf
+https://www.kingston.com/datasheets/sa400s37_us.pdf
+https://cdn-reichelt.de/documents/datenblatt/E600/SAMSUNG_PM981_DB_EN.pdf#page=6
+https://www.amd.com/en/developer/ryzen-master-monitoring-sdk.html
+https://learn.microsoft.com/en-us/windows/win32/api/winioctl/ns-winioctl-disk_performance
+
