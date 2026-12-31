@@ -1,0 +1,6 @@
+/PinFour.exe
+/*.res
+/*.obj
+/*.pdb
+/.zig-cache/
+/zig-out/
