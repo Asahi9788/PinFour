@@ -37,3 +37,9 @@ build.cmd
 - [PinFour.c](PinFour.c) 负责悬浮窗、绘制和系统使用率采集。
 - [present.h](present.h) 负责帧率采集，[power.h](power.h) 负责功耗采样与估算。
 - [checks.c](checks.c) 和 [fps.c](fps.c) 是独立检查程序，不会编入主程序。
+
+## 许可证
+
+PinFour 采用 [MIT 许可证](LICENSE)，版权归 Asahi9788 所有（2026 年）。
+
+AMD Ryzen Master SDK 及其驱动不包含在本项目中，使用时须遵守 AMD 的许可条款。
